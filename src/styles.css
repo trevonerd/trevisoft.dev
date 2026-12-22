@@ -72,7 +72,6 @@ body {
   margin: 0;
   color: var(--text);
   background: var(--bg);
-  overflow-x: clip;
   overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -84,16 +83,24 @@ body {
 .site-shell {
   --gutter: clamp(1rem, 4vw, 3rem);
   padding: 1rem var(--gutter) 0;
+  /* Keep the panoramic canvas and visiting sprites out of the viewport's scroll area. */
+  overflow: clip;
 }
-.site-shell::before {
+@supports not (overflow: clip) {
+  .site-shell {
+    overflow: hidden;
+  }
+}
+.hero::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  inset: -60px auto 0 50%;
+  width: 100vw;
+  translate: -50% 0;
   z-index: -2;
-  height: clamp(29rem, 40vw, 38rem);
   background: linear-gradient(#080c21 6%, #181944 47%, #473376 71%, #e67894 93%);
 }
-:root[data-theme="light"] .site-shell::before {
+:root[data-theme="light"] .hero::before {
   background: linear-gradient(#f3f7ff, #acdafa 58%, #ffd1b6 86%, var(--bg));
 }
 body::after {
@@ -951,12 +958,10 @@ svg {
   .hero {
     flex-direction: column-reverse;
     justify-content: start;
-    padding: 2.1rem 0 0;
-    height: 29rem;
+    padding: 2.1rem 0 100px;
+    height: auto;
+    min-height: 29rem;
     text-align: center;
-  }
-  .site-shell::before {
-    height: calc(29rem + 60px);
   }
   .brand-title {
     font-size: 12vw;
