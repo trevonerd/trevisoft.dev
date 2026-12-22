@@ -3,7 +3,7 @@ import { type PointerEvent, useEffect, useState } from "react";
 const dedicationTapThreshold = 30;
 const dedicationAutoDismissMs = 4200;
 
-export function LogoMark() {
+export function LogoMark({ onDedication }: { onDedication: () => void }) {
   const [tapCount, setTapCount] = useState(0);
   const isDedicationVisible = tapCount === dedicationTapThreshold;
 
@@ -22,6 +22,7 @@ export function LogoMark() {
   }, [isDedicationVisible]);
 
   function registerTap() {
+    if (tapCount === dedicationTapThreshold - 1) onDedication();
     setTapCount((count) => Math.min(count + 1, dedicationTapThreshold));
   }
 

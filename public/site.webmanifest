@@ -4,8 +4,8 @@
   "description": "Independent software projects by Marco Trevisani, including web applications, creative tools, browser extensions, and game planning utilities.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#02040d",
-  "theme_color": "#020a0d",
+  "background_color": "#080c21",
+  "theme_color": "#080c21",
   "icons": [
     {
       "src": "/favicon.svg",

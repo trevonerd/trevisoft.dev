@@ -3,6 +3,9 @@ import siteJson from "./site.json" with { type: "json" };
 const accents = ["blue", "violet", "green", "orange", "cyan", "pink", "purple"] as const;
 
 const icons = [
+  "bag",
+  "chart",
+  "mic",
   "activity",
   "audio",
   "crosshair",
@@ -18,6 +21,7 @@ export const projectSchemaTypes = {
   "Agent Skill": "SoftwareSourceCode",
   "Chrome Extension": "SoftwareApplication",
   "Game Tool": "WebApplication",
+  "WoW Addon": "SoftwareApplication",
   "Web App": "WebApplication",
 } as const;
 
@@ -25,6 +29,7 @@ export type LinkAction = {
   label: string;
   href: string;
   external: boolean;
+  footerIcon?: string;
 };
 
 export type Project = {
@@ -32,6 +37,7 @@ export type Project = {
   name: string;
   kind: keyof typeof projectSchemaTypes;
   description: string;
+  status?: string;
   accent: (typeof accents)[number];
   icon: (typeof icons)[number];
   primaryAction: LinkAction;
@@ -47,7 +53,16 @@ function isProjectKind(kind: string): kind is Project["kind"] {
 }
 
 export function createProjectGroups(groups: typeof siteJson.projectGroups) {
-  const ids = new Set(["root", "page-title", "projects", "papa-note"]);
+  const ids = new Set([
+    "root",
+    "top",
+    "about",
+    "footer-profile",
+    "footer-contact",
+    "page-title",
+    "projects",
+    "papa-note",
+  ]);
 
   function claimId(id: string) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || ids.has(id)) {

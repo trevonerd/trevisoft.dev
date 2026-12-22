@@ -1,0 +1,16 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:trevisoft.dev:anti-slop",
+      "displayName": "Anti-Slop",
+      "description": "Marco Trevisani’s writing skill for auditing and rewriting copy in five languages.",
+      "type": "application/agent-skills+md",
+      "url": "https://raw.githubusercontent.com/trevonerd/anti-slop-skill/main/skills/anti-slop/SKILL.md",
+      "representativeQueries": [
+        "Which Trevisoft skill can flag generic writing?",
+        "How can I rewrite copy while preserving my voice and facts?"
+      ]
+    }
+  ]
+}

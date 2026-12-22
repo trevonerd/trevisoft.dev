@@ -1,19 +1,20 @@
 {
   "brand": {
     "name": "Trevisoft",
-    "tagline": "The name behind the software I make.",
-    "intro": "Media tools, game planners, browser extensions and agent skills I build on the side.",
-    "about": "Shipped tools, extensions, and experiments by Marco Trevisani. The Trevisoft name has family roots."
+    "intro": "I make tools for the games I play, the music I love and the websites I build.",
+    "about": "I’m Marco Trevisani. The name Trevisoft comes from my family. It’s how I sign the software I build in my spare time."
   },
   "author": {
     "name": "Marco Trevisani",
     "portfolio": {
-      "label": "Marco’s personal site",
+      "label": "Personal site",
+      "footerIcon": "globe",
       "href": "https://www.marcotrevisani.com",
       "external": true
     },
     "github": {
       "label": "GitHub profile",
+      "footerIcon": "terminal",
       "href": "https://github.com/trevonerd",
       "external": true
     }
@@ -21,16 +22,80 @@
   "connectLinks": [
     {
       "label": "Join Discord",
+      "footerIcon": "chat",
       "href": "https://discord.gg/NJa2feeRYU",
       "external": true
     },
     {
       "label": "Email Marco",
+      "footerIcon": "mail",
       "href": "mailto-obfuscated",
       "external": false
     }
   ],
   "projectGroups": [
+    {
+      "id": "latest",
+      "name": "Latest projects",
+      "projects": [
+        {
+          "id": "tinami",
+          "name": "Tinami",
+          "kind": "Web App",
+          "description": "See how visitors move through your website, from their first page view to the events you track.",
+          "accent": "cyan",
+          "icon": "chart",
+          "actions": [
+            {
+              "label": "tinami.app",
+              "href": "https://tinami.app/",
+              "external": true
+            }
+          ],
+          "status": "Closed beta"
+        },
+        {
+          "id": "talking-forever",
+          "name": "Talking Forever",
+          "kind": "WoW Addon",
+          "description": "Speak to type in WoW Forever chat and translate messages locally with the Windows companion.",
+          "accent": "violet",
+          "icon": "mic",
+          "actions": [
+            {
+              "label": "CurseForge",
+              "href": "https://www.curseforge.com/wow/addons/talking-forever",
+              "external": true
+            },
+            {
+              "label": "Website",
+              "href": "https://trevonerd.github.io/talking-forever/",
+              "external": true
+            },
+            {
+              "label": "GitHub",
+              "href": "https://github.com/trevonerd/talking-forever",
+              "external": true
+            }
+          ]
+        },
+        {
+          "id": "junky-forever",
+          "name": "Junky Forever",
+          "kind": "WoW Addon",
+          "description": "Compare auction prices with vendor offers in WoW Forever, then choose which stacks to sell.",
+          "accent": "orange",
+          "icon": "bag",
+          "actions": [
+            {
+              "label": "CurseForge",
+              "href": "https://www.curseforge.com/wow/addons/junky-forever",
+              "external": true
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "media-tools",
       "name": "Media tools",

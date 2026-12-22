@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { runnerImport } from "vite";
 import { defineConfig } from "vitest/config";
-import { publishHomepage } from "./src/build/homepage.ts";
+import { projectDirectory, publishHomepage } from "./src/build/homepage.ts";
 import { getThemeBootstrapScript } from "./src/lib/theme.ts";
 
 export default defineConfig({
@@ -25,6 +25,9 @@ export default defineConfig({
     {
       name: "trevisoft-prerender",
       apply: "build",
+      buildStart() {
+        this.emitFile({ type: "asset", fileName: "llms.txt", source: projectDirectory() });
+      },
       async transformIndexHtml(html) {
         const {
           module: { App },

@@ -37,6 +37,9 @@ export function publishHomepage(html: string, markup: string): IndexHtmlTransfor
         "@id": `${homepage}#projects`,
         url: homepage,
         name: "Trevisoft projects",
+        description: site.brand.intro,
+        inLanguage: "en",
+        author: { "@id": maker["@id"] },
         isPartOf: { "@id": `${homepage}#website` },
         mainEntity: {
           "@type": "ItemList",
@@ -49,6 +52,8 @@ export function publishHomepage(html: string, markup: string): IndexHtmlTransfor
               name: project.name,
               description: project.description,
               url: project.primaryAction.href,
+              image: new URL(`/assets/${project.id}.png`, homepage).href,
+              sameAs: project.secondaryActions.map((action) => action.href),
               creator: { "@id": maker["@id"] },
             },
           })),
@@ -68,4 +73,21 @@ export function publishHomepage(html: string, markup: string): IndexHtmlTransfor
       },
     ],
   };
+}
+
+export function projectDirectory() {
+  const groups = site.projectGroups.map((group) => {
+    const links = group.projects.map((project) => {
+      const destinations = [project.primaryAction, ...project.secondaryActions]
+        .map((action, i) => `[${i === 0 ? project.name : action.label}](${action.href})`)
+        .join(" · ");
+      return `- ${destinations} (${[project.kind, project.status].filter(Boolean).join(", ")}). ${project.description}`;
+    });
+    return [`## ${group.name}`, "", ...links].join("\n");
+  });
+  return `${[
+    `# ${site.brand.name}`,
+    `> Independent software by [${site.author.name}](${site.author.portfolio.href}).`,
+    ...groups,
+  ].join("\n\n")}\n`;
 }

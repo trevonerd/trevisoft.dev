@@ -9,6 +9,15 @@ type ActionButtonProps = {
 export function ActionButton({ action, variant = "secondary" }: ActionButtonProps) {
   const className = `action-button action-button--${variant}`;
 
+  const label = (
+    <>
+      {action.footerIcon && (
+        <span aria-hidden="true" className="footer-icon" data-icon={action.footerIcon} />
+      )}
+      <span>{action.label}</span>
+    </>
+  );
+
   if (action.href === "mailto-obfuscated") {
     function openObfuscatedMail() {
       const user = [109, 97, 114, 99, 111, 46, 116, 114, 101, 118, 105, 115, 97, 110, 105, 56, 49]
@@ -23,8 +32,10 @@ export function ActionButton({ action, variant = "secondary" }: ActionButtonProp
 
     return (
       <button className={className} onClick={openObfuscatedMail} type="button">
-        <span>{action.label}</span>
-        <Mail aria-hidden="true" className="action-button__arrow" size={16} />
+        {label}
+        {!action.footerIcon && (
+          <Mail aria-hidden="true" className="action-button__arrow" size={16} />
+        )}
       </button>
     );
   }
@@ -36,7 +47,7 @@ export function ActionButton({ action, variant = "secondary" }: ActionButtonProp
       rel={action.external ? "noreferrer" : undefined}
       target={action.external ? "_blank" : undefined}
     >
-      <span>{action.label}</span>
+      {label}
       <ArrowUpRight aria-hidden="true" className="action-button__arrow" size={16} />
     </a>
   );

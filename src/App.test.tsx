@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { memories } from "./valley/memories";
+import { valleyDuration } from "./valley/render";
 
 describe("Trevisoft landing page", () => {
   beforeEach(() => {
@@ -10,6 +12,63 @@ describe("Trevisoft landing page", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("groups footer destinations and provides a route back to the top", () => {
+    render(<App />);
+    const footer = within(screen.getByRole("contentinfo"));
+    const profile = within(footer.getByRole("navigation", { name: "Profile" }));
+    const contact = within(footer.getByRole("navigation", { name: "Contact" }));
+    expect(profile.getByRole("link", { name: "Personal site" })).toHaveAttribute(
+      "href",
+      "https://www.marcotrevisani.com",
+    );
+    expect(profile.getByRole("link", { name: "GitHub profile" })).toHaveAttribute(
+      "href",
+      "https://github.com/trevonerd",
+    );
+    expect(contact.getByRole("link", { name: "Join Discord" })).toHaveAttribute(
+      "href",
+      "https://discord.gg/NJa2feeRYU",
+    );
+    expect(contact.getByRole("button", { name: "Email Marco" })).toBeVisible();
+    expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
+    expect(document.getElementById("top")).toContainElement(screen.getByRole("banner"));
+  });
+
+  it("pauses both stages, then alternates sky and valley", () => {
+    vi.useFakeTimers();
+    const { container } = render(<App />);
+    const current = () => container.querySelector(".performance");
+    fireEvent.click(screen.getByRole("button", { name: "Pause animation" }));
+    act(() => vi.advanceTimersByTime(17000));
+    expect(current()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Resume animation" }));
+    act(() => vi.advanceTimersByTime(2300));
+    expect(current()?.closest("button")).toHaveAccessibleName("Play a scene in the valley");
+    const delay = valleyDuration(current()?.getAttribute("data-scene") ?? undefined) + 3000;
+    act(() => vi.advanceTimersByTime(delay));
+    expect(current()?.closest("button")).toHaveAccessibleName("Call a space visitor");
+    fireEvent.click(screen.getByRole("button", { name: "Pause animation" }));
+    const frozen = current();
+    act(() => vi.advanceTimersByTime(32000));
+    expect(current()).toBe(frozen);
+  });
+
+  it.each([
+    ["Call a space visitor", 10],
+    ["Play a scene in the valley", 85],
+  ] as const)("shuffles distinct scenes for %s", (name, count) => {
+    const { container } = render(<App />);
+    const button = screen.getByRole("button", { name });
+    const draw = () => {
+      fireEvent.click(button);
+      expect(container.querySelectorAll(".performance")).toHaveLength(1);
+      return button.querySelector(".performance")?.getAttribute("data-scene");
+    };
+    const seen = Array.from({ length: count }, draw);
+    expect(new Set(seen).size).toBe(count);
+    expect(draw()).not.toBe(seen.at(-1));
   });
 
   it("places the moustache above the wordmark and groups projects by category", () => {
@@ -33,13 +92,16 @@ describe("Trevisoft landing page", () => {
       within(directory)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Media tools", "Game tools", "Extensions & agent skills"]);
+    ).toEqual(["Latest projects", "Media tools", "Game tools", "Extensions & agent skills"]);
   });
 
-  it("lists nine projects and points the new and updated entries to the right destinations", () => {
+  it("lists twelve projects and points the new and updated entries to the right destinations", () => {
     render(<App />);
 
     const projectNames = [
+      "Tinami",
+      "Talking Forever",
+      "Junky Forever",
       "VinylPNG",
       "PixBatch",
       "VidBatch",
@@ -57,7 +119,19 @@ describe("Trevisoft landing page", () => {
       expect(directory.getByRole("heading", { name: projectName, level: 3 })).toBeVisible();
     }
 
+    expect(directory.getByText("Closed beta")).toBeVisible();
+    expect(
+      directory
+        .getAllByRole("link", { name: "CurseForge" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "https://www.curseforge.com/wow/addons/talking-forever",
+      "https://www.curseforge.com/wow/addons/junky-forever",
+    ]);
     const destinations = {
+      "tinami.app": "https://tinami.app/",
+      Website: "https://trevonerd.github.io/talking-forever/",
+      GitHub: "https://github.com/trevonerd/talking-forever",
       "Plan a skill tree": "https://arc-raiders.build",
       "Browse loadouts": "https://codloadouts.com/",
       "Visit DropHunter": "https://getdrophunter.com/",
@@ -94,6 +168,7 @@ describe("Trevisoft landing page", () => {
       render(<App />);
 
       const trigger = screen.getByRole("button", { name: /Trevisoft moustache mark/i });
+      const moon = () => screen.queryByRole("img", { name: /Papone’s moon/ });
       expect(document.documentElement.dataset.theme).toBe(theme);
 
       expect(screen.getByRole("img", { name: "Trevisoft moustache mark" })).toBeVisible();
@@ -104,25 +179,36 @@ describe("Trevisoft landing page", () => {
       }
 
       expect(trigger).toHaveAttribute("aria-expanded", "false");
+      expect(moon()).not.toBeInTheDocument();
       expect(screen.queryByText("For my Papone <3")).not.toBeInTheDocument();
 
       fireEvent.click(trigger);
 
       expect(trigger).toHaveAttribute("aria-expanded", "true");
+      const firstMoon = moon();
+      expect(firstMoon).toBeVisible();
+      const memory = () => document.querySelector("canvas")?.dataset.scene;
+      const first = memory();
+      expect(Object.keys(memories)).toContain(first);
       expect(screen.getByText("For my Papone <3")).toBeVisible();
 
       act(() => {
         vi.advanceTimersByTime(3000);
       });
       fireEvent.click(trigger);
+      expect(memory()).toBe(first);
       act(() => {
         vi.advanceTimersByTime(1200);
       });
 
       expect(trigger).toHaveAttribute("aria-expanded", "false");
+      expect(moon()).toBe(firstMoon);
       expect(screen.queryByText("For my Papone <3")).not.toBeInTheDocument();
 
       fireEvent.click(trigger);
+      expect(memory()).not.toBe(first);
+      expect(moon()).toBeVisible();
+      expect(moon()).not.toBe(firstMoon);
       expect(screen.getByText("For my Papone <3")).toBeVisible();
     },
   );
