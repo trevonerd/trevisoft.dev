@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Trevisoft social card</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <style>
+      /* Capture a 1200 × 630 viewport at 1x after the local fonts load. */
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        color: #fffaf5;
+        background:
+          radial-gradient(ellipse at 50% 27%, #9158ab55, transparent 40%),
+          linear-gradient(#080c21, #191943 40%, #413073 67%, #e97c99 82%, #ffc395);
+      }
+      body::after { display:none; }
+      canvas, .lake, .saturn, .visitor { position:absolute; }
+      .lake {
+        width: 1440px;
+        bottom:0;
+        left:0;
+        image-rendering:pixelated;
+      }
+      .saturn {
+        width: 440px;
+        height: 284px;
+        left:380px;
+        top:16px;
+      }
+      .globe img { animation:none; image-rendering:pixelated; }
+      .visitor { image-rendering:pixelated; left: 790px; top: 168px; rotate: -18deg; width:60px; }
+      h1 {
+        position:absolute;
+        inset: 291px 0 auto;
+        margin:0;
+        font: 400 94px/1 Audiowide, sans-serif;
+        text-align:center;
+        letter-spacing:-0.035em;
+      }
+      p {
+        position:absolute;
+        inset: 394px 0 auto;
+        margin:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:14px;
+        font: 600 32px/1.2 "IBM Plex Sans", sans-serif;
+      }
+      .signature { width:62px; filter:brightness(1.7) saturate(.8); }
+    </style>
+  </head>
+  <body>
+    <canvas width="1200" height="500" aria-hidden="true"></canvas>
+    <img class="lake" src="/assets/lake.png" alt="" />
+    <div class="saturn">
+      <div class="system">
+        <div class="rings"></div>
+        <div class="globe"><img src="/assets/saturn.png" alt="" /></div>
+        <div class="rings foreground"></div>
+      </div>
+    </div>
+    <img class="visitor" src="/assets/satellite.png" alt="" />
+    <h1>TREVISOFT</h1>
+    <p><img class="signature" src="/assets/moustache.svg" alt="" /> Marco Trevisani</p>
+    <script>
+      const sky = document.querySelector("canvas").getContext("2d");
+      let seed = 1981;
+      function random() {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      }
+      for(let i=0;i<230;i++){
+        const x = Math.floor(random()*1200);
+        const y = Math.floor(random()*460);
+        if(y>281 && Math.abs(x-600)<330) continue;
+        sky.fillStyle = ["#fff7cb","#ffb5af","#a6cafe"][i%3];
+        sky.globalAlpha = .35+random()*.65;
+        const size = i%3 ? 2 : 1;
+        sky.fillRect(x,y,size,size);
+        if(i%17===0){
+          sky.fillRect(x-4,y,10,2);
+          sky.fillRect(x,y-5,2,12);
+        }
+      }
+      for (const [x, y, length] of [[169, 207, 123], [1001, 295, 64]]) {
+        sky.fillStyle = "#ffbfa2";
+        for (let i=0; i<length; i+=3) {
+          sky.globalAlpha = (1-i/length)**2;
+          sky.fillRect(x+i,y-Math.round(i*.38),4,3);
+        }
+        sky.globalAlpha = 1;
+        sky.fillStyle = "#fff4ca";
+        sky.fillRect(x-2,y-1,6,5);
+      }
+    </script>
+  </body>
+</html>
