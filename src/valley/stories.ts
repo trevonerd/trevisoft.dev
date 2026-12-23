@@ -1,3 +1,4 @@
+import { afterDark } from "./afterDark";
 import { aurora, eclipse, giant, mist, seasons, storm } from "./atmosphere";
 import { abduction, chase, dog, hikers, magic, walker, yarn } from "./characters";
 import { bike, fishing, forager, marshmallows, photo, train } from "./daily";
@@ -141,6 +142,7 @@ function launch(w: World) {
   });
 }
 export const stories: Record<string, (w: World) => void> = {
+  ...afterDark,
   disco,
   ghostShip,
   landscape,

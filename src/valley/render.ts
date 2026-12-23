@@ -11,6 +11,7 @@ export function valleyDuration(name?: string) {
   return name && (name === "family" || Object.hasOwn(memories, name)) ? 23000 : 14500;
 }
 const behindRidge = new Set([
+  "lunarCycle",
   "moon",
   "perseids",
   "aurora",

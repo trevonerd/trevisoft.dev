@@ -24,6 +24,9 @@ import "./styles.css";
 import "./gallery.css";
 
 const titles: Record<string, string> = {
+  greyVisitor: "A Grey in the Valley",
+  lunarCycle: "Phases of the Moon",
+  daftPunk: "Daft Punk",
   wildheart: "World of Warcraft",
   overtime: "Overwatch",
   coaster: "Loop the loop",
