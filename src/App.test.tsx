@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { memories } from "./valley/memories";
 import { valleyDuration } from "./valley/render";
+import { stories } from "./valley/stories";
 
 describe("Trevisoft landing page", () => {
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe("Trevisoft landing page", () => {
 
   it.each([
     ["Call a space visitor", 10],
-    ["Play a scene in the valley", 85],
+    ["Play a scene in the valley", 89],
   ] as const)("shuffles distinct scenes for %s", (name, count) => {
     const { container } = render(<App />);
     const button = screen.getByRole("button", { name });
@@ -189,7 +189,8 @@ describe("Trevisoft landing page", () => {
       expect(firstMoon).toBeVisible();
       const memory = () => document.querySelector("canvas")?.dataset.scene;
       const first = memory();
-      expect(Object.keys(memories)).toContain(first);
+      expect(first).toBe("paponeRide");
+      expect(stories).not.toHaveProperty("paponeRide");
       expect(screen.getByText("For my Papone <3")).toBeVisible();
 
       act(() => {
@@ -206,7 +207,7 @@ describe("Trevisoft landing page", () => {
       expect(screen.queryByText("For my Papone <3")).not.toBeInTheDocument();
 
       fireEvent.click(trigger);
-      expect(memory()).not.toBe(first);
+      expect(memory()).toBe("paponeRide");
       expect(moon()).toBeVisible();
       expect(moon()).not.toBe(firstMoon);
       expect(screen.getByText("For my Papone <3")).toBeVisible();

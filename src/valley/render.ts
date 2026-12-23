@@ -1,11 +1,13 @@
 import { drizzle } from "./atmosphere";
 import { observatory, trail, village } from "./land";
 import { memories } from "./memories";
+import { paponeRide } from "./papone";
 import { clamp, ease, ink, pixels } from "./pixels";
 import { sunset } from "./poems";
 import { stories } from "./stories";
 
 export function valleyDuration(name?: string) {
+  if (name === "paponeRide") return 24000;
   return name && (name === "family" || Object.hasOwn(memories, name)) ? 23000 : 14500;
 }
 const behindRidge = new Set([
@@ -30,7 +32,7 @@ export function paintValley(
   const w = pixels(ctx, left, width, t, story?.seed ?? 0);
   const name = story?.name;
   const background = name && behindRidge.has(name);
-  const draw = name && t < 1 ? stories[name] : undefined;
+  const draw = name && t < 1 ? (name === "paponeRide" ? paponeRide : stories[name]) : undefined;
   ctx.setTransform(1, 0, 0, 1, 0, 30);
   ctx.clearRect(0, -30, 640, 120);
   if (name === "painter") sunset(w);

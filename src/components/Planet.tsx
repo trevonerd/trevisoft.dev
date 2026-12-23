@@ -1,6 +1,5 @@
 import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { memories } from "../valley/memories";
 import { valleyDuration } from "../valley/render";
 import { stories } from "../valley/stories";
 import { Valley } from "../valley/Valley";
@@ -83,7 +82,6 @@ export function Planet({ dedication }: { dedication: number }) {
   const [draw] = useState(() => ({
     sky: deck(sky),
     valley: deck(stories),
-    memory: deck(memories),
   }));
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -125,9 +123,8 @@ export function Planet({ dedication }: { dedication: number }) {
     if (dedication === lastDedication.current) return;
     lastDedication.current = dedication;
     if (reduced) return;
-    const [name] = draw.memory();
-    setVisit({ stage: "valley", name, seed: Math.random() });
-  }, [dedication, draw, reduced]);
+    setVisit({ stage: "valley", name: "paponeRide", seed: dedication });
+  }, [dedication, reduced]);
   const countdown = useRef<{ visit: Visit | null; remaining: number }>({
     visit: null,
     remaining: 2300,

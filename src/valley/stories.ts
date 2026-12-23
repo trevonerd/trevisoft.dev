@@ -32,6 +32,8 @@ import { poems } from "./poems";
 import { birds, delivery, fireworks, helicopter, moon, perseids, sleigh, weather } from "./skyline";
 import { constellation, family, workshop } from "./trevisoft";
 
+import { disco, ghostShip, landscape, wishingWell } from "./valleyNights";
+
 function garden(w: World) {
   const { t, spot, dot, line, disc, star } = w;
   const x = spot(0.14),
@@ -136,6 +138,10 @@ function launch(w: World) {
   });
 }
 export const stories: Record<string, (w: World) => void> = {
+  disco,
+  ghostShip,
+  landscape,
+  wishingWell,
   abduction,
   chase,
   camp,
