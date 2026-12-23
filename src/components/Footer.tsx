@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "../content/site";
 import { ActionButton } from "./ActionButton";
 
@@ -31,15 +31,44 @@ function PaponeMoon() {
   );
 }
 
+function SecretMoustache() {
+  const [clicks, setClicks] = useState(0);
+  useEffect(() => {
+    if (!clicks) return;
+    const reset = window.setTimeout(() => setClicks(0), 8000);
+    return () => window.clearTimeout(reset);
+  }, [clicks]);
+
+  function tap() {
+    if (clicks === 4) {
+      setClicks(0);
+      window.location.assign("/animations/");
+    } else setClicks(clicks + 1);
+  }
+
+  return (
+    <span className="secret-moustache">
+      <button type="button" aria-label="Tickle the moustache" onClick={tap}>
+        <img src="/assets/moustache.svg" alt="" width="50" height="29" draggable={false} />
+      </button>
+      <span className="secret-hint" role="status">
+        {clicks === 2
+          ? "You’re onto something…"
+          : clicks === 4
+            ? "One more, you’ve got this!"
+            : null}
+      </span>
+    </span>
+  );
+}
+
 export function Footer({ dedication }: { dedication: number }) {
   return (
     <footer className="site-footer">
       <div className="footer-content">
         <div className="footer-about">
           <h2 id="about" tabIndex={-1}>
-            <a href="/animations/" aria-label="Animation gallery" title="Animation gallery">
-              <img src="/assets/moustache.svg" alt="" width="50" height="29" />
-            </a>
+            <SecretMoustache />
             {site.brand.name}
           </h2>
           <p>{site.brand.about}</p>

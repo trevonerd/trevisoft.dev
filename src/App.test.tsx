@@ -36,6 +36,26 @@ describe("Trevisoft landing page", () => {
     expect(document.getElementById("top")).toContainElement(screen.getByRole("banner"));
   });
 
+  it("hints on the second and fourth footer taps and resets after inactivity", () => {
+    vi.useFakeTimers();
+    render(<App />);
+    const footer = within(screen.getByRole("contentinfo"));
+    const tap = () => fireEvent.click(footer.getByRole("button", { name: "Tickle the moustache" }));
+    const hint = footer.getByRole("status");
+    tap();
+    expect(hint).toBeEmptyDOMElement();
+    tap();
+    expect(hint).toHaveTextContent("You’re onto something…");
+    tap();
+    expect(hint).toBeEmptyDOMElement();
+    tap();
+    expect(hint).toHaveTextContent("One more, you’ve got this!");
+    act(() => vi.advanceTimersByTime(8000));
+    expect(hint).toBeEmptyDOMElement();
+    tap();
+    expect(hint).toBeEmptyDOMElement();
+  });
+
   it("pauses both stages, then alternates sky and valley", () => {
     vi.useFakeTimers();
     const { container } = render(<App />);
