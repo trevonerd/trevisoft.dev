@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>Animation room · Trevisoft</title>
-</head>
+  <script>
+      window.init_tracer = function init_tracer() {
+        window.trevisoftTracer = new Tracer({
+          websiteId: "82067767-9499-4065-8221-a8e2a5c4aca4",
+          async: true,
+          debug: false
+        });
+      };
+    </script>
+    <script async defer src="https://app.visitortracking.com/assets/js/tracer.js"></script>
+  </head>
 <body>
   <div id="root"></div>
   <script type="module" src="/src/gallery.tsx"></script>

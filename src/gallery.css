@@ -124,6 +124,21 @@
   border: 0;
   border-bottom: 1px solid var(--line);
 }
+.category-select {
+  position: relative;
+}
+.category-select select {
+  appearance: none;
+  padding-right: 36px;
+}
+.category-select svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text-muted);
+}
 .playlist {
   overflow: auto;
   max-height: clamp(280px, 52vh, 545px);

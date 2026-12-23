@@ -1,4 +1,13 @@
-import { ArrowLeft, Maximize2, Minimize2, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipForward,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Performance } from "./components/Planet";
@@ -15,8 +24,8 @@ import "./styles.css";
 import "./gallery.css";
 
 const titles: Record<string, string> = {
-  wildheart: "Wildheart · Tauren Druid",
-  overtime: "Overtime · Soldier: 76 & Moira",
+  wildheart: "World of Warcraft",
+  overtime: "Overwatch",
   coaster: "Loop the loop",
   fletcher: "Murder, She Wrote",
   kitt: "KITT · Turbo Boost",
@@ -200,20 +209,23 @@ function Gallery() {
         <aside>
           <div className="library">
             <strong>{list.length} scenes</strong>
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => {
-                const value = e.target.value;
-                filter(value);
-                if (value !== "All" && scene.category !== value)
-                  choose(scenes.find((s) => s.category === value));
-              }}
-            >
-              {categories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <div className="category-select">
+              <select
+                aria-label="Category"
+                value={category}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  filter(value);
+                  if (value !== "All" && scene.category !== value)
+                    choose(scenes.find((s) => s.category === value));
+                }}
+              >
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" size={16} />
+            </div>
           </div>
           <div className="playlist">
             {list.map((entry, i) => (
