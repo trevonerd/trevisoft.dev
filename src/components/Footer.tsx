@@ -37,7 +37,9 @@ export function Footer({ dedication }: { dedication: number }) {
       <div className="footer-content">
         <div className="footer-about">
           <h2 id="about" tabIndex={-1}>
-            <img src="/assets/moustache.svg" alt="" width="50" height="29" />
+            <a href="/animations/" aria-label="Animation gallery" title="Animation gallery">
+              <img src="/assets/moustache.svg" alt="" width="50" height="29" />
+            </a>
             {site.brand.name}
           </h2>
           <p>{site.brand.about}</p>

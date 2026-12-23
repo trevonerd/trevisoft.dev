@@ -1,6 +1,7 @@
 import { aurora, eclipse, giant, mist, seasons, storm } from "./atmosphere";
 import { abduction, chase, dog, hikers, magic, walker, yarn } from "./characters";
-import { bike, fishing, marshmallows, photo, train } from "./daily";
+import { bike, fishing, forager, marshmallows, photo, train } from "./daily";
+import { duels } from "./duels";
 import {
   code,
   dinosaur,
@@ -14,6 +15,7 @@ import {
 } from "./encounters";
 import { devStories, games } from "./games";
 import { memories } from "./memories";
+import { outdoors } from "./outdoors";
 import {
   arc,
   cyan,
@@ -30,6 +32,7 @@ import {
 } from "./pixels";
 import { poems } from "./poems";
 import { birds, delivery, fireworks, helicopter, moon, perseids, sleigh, weather } from "./skyline";
+import { television } from "./television";
 import { constellation, family, workshop } from "./trevisoft";
 
 import { disco, ghostShip, landscape, wishingWell } from "./valleyNights";
@@ -149,6 +152,7 @@ export const stories: Record<string, (w: World) => void> = {
   photo,
   bike,
   fishing,
+  forager,
   marshmallows,
   aurora,
   mist,
@@ -188,6 +192,9 @@ export const stories: Record<string, (w: World) => void> = {
   moon: (w) => moon(w, false),
   perseids,
   ...poems,
+  ...outdoors,
+  ...duels,
+  ...television,
   ...games,
   ...devStories,
   ...memories,

@@ -42,7 +42,7 @@ function spriteStyle({ sprite, size }: Scene[number]) {
   };
 }
 
-function Performance({ visit, stopped }: { visit: SkyVisit; stopped: boolean }) {
+export function Performance({ visit, stopped }: { visit: SkyVisit; stopped: boolean }) {
   const stage = useRef<HTMLSpanElement>(null);
   const players = useRef<Animation[]>([]);
   useEffect(() => {
@@ -55,7 +55,7 @@ function Performance({ visit, stopped }: { visit: SkyVisit; stopped: boolean }) 
     return () => {
       for (const player of players.current) player.cancel();
     };
-  }, [visit]);
+  }, [visit.cast]);
   useEffect(() => {
     for (const player of players.current) {
       if (player.playState === "finished") continue;

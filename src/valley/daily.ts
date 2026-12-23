@@ -193,3 +193,82 @@ export function marshmallows(w: World) {
     }
   });
 }
+
+const porcino =
+  "...nnnnn../.noonnnnn./noonnnnnnn/nnnnnnnnnn/.owwwwwwo./....wws.../...wwwss../...wwwss../...wwwss../....wws...";
+
+export function forager(w: World) {
+  const { t, width, left, seed, fade, sprite, shadow, line, dot, star } = w;
+  const stride = Math.min(42, width * 0.19);
+  const start = Math.round(left + width * (0.15 + seed * 0.12));
+  // Each stop takes a quarter of the scene. The last quarter is the celebration.
+  const stop = Math.min(2, Math.floor(t * 4));
+  const beat = t * 4 - stop;
+  const walk = ease(beat, 0, 0.49);
+  const reach = ease(beat, 0.49, 0.61) - ease(beat, 0.61, 0.73);
+  const toss = ease(beat, 0.73, 0.96);
+  const jump = arc(phase(t, 0.8, 0.9));
+  const crouch = arc(phase(t, 0.76, 0.8)) + arc(phase(t, 0.9, 0.93));
+  const x = Math.round(start + stride * (stop + walk));
+  const step = walk < 1 ? Math.sin(x * 0.65) : 0;
+  const y = ground(x) - Math.round(19 * jump);
+  const hip = y - 6 + Math.round(3 * reach + 2 * crouch + Math.abs(step));
+  const shoulder = x + Math.round(3 * reach);
+  const basket = x - 12;
+  const rim = hip - 2 - Math.round(4 * jump);
+
+  fade(ease(t, 0, 0.04) - ease(t, 0.96, 1), () => {
+    shadow(x, 5);
+    for (const side of [-1, 1]) {
+      const foot = x + Math.round(side * (1 + 2 * step + 3 * jump));
+      const toe =
+        ground(foot) + y - ground(x) - 1 - Math.round(2 * jump + Math.max(0, side * step));
+      line(x + side, hip, foot, toe, lilac);
+      dot(foot - 1, toe, ink, 3);
+      dot(foot, toe, gold, 2);
+    }
+    line(x - 2, hip - 4, basket + 5, rim - 1, "#7eca74");
+    dot(basket + 5, rim - 2, snow, 2, 2);
+    sprite(
+      "..ggggg../.glggggg./.nnnnnnn./ggggggggg/.nnwwwkw./..swwwww./..sswww../.rrrrrrr./.ggggggo./.ggglggg./.ggglggg./.nnnonnn.",
+      shoulder,
+      hip,
+    );
+    const handX = shoulder + 4 + 3 * reach + jump;
+    const handY =
+      hip - 1 + 2 * reach - 9 * (ease(beat, 0.61, 0.73) - ease(beat, 0.75, 0.93)) - 10 * jump;
+    line(shoulder + 2, hip - 4, handX, handY, "#acf58e");
+
+    for (const [i, offset] of [-4, 4, 0].entries()) {
+      const patch = Math.round(start + stride * (i + 1)) + 11;
+      const base = ground(patch);
+      const target = rim + (i === 2 ? -2 : 3);
+      if (i > stop || (i === stop && beat < 0.61)) {
+        shadow(patch, 4);
+        sprite(porcino, patch, base);
+      } else if (i < stop || toss === 1) {
+        sprite(porcino, basket + offset, target);
+      } else {
+        const lift = ease(beat, 0.61, 0.73);
+        const mx = patch - 4 * lift;
+        const my = base + (ground(x) - 14 - base) * lift;
+        sprite(
+          porcino,
+          mx + (basket + offset - mx) * toss,
+          my + (target - my) * toss - 13 * arc(toss),
+        );
+      }
+    }
+    dot(handX, handY, snow, 2, 2);
+    sprite(
+      "ooooooooooooooo/.nnnnnnnnnnnnn./.noonoonoonoon./..nnoonoonoon../..noonoonoonn../...nnnnnnnnn...",
+      basket,
+      rim + 6,
+    );
+    const joy = phase(t, 0.8, 0.96);
+    fade(arc(joy), () => {
+      sprite(".pp.pp./pwppppp/ppppppp/.ppppp./..ppp../...p...", x, ground(x) - 39 - 8 * joy);
+      for (const side of [-1, 1]) star(x + side * (16 + 12 * joy), ground(x) - 32 - 10 * joy, gold);
+    });
+  });
+}

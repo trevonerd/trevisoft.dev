@@ -7,6 +7,7 @@ import { projectDirectory, publishHomepage } from "./src/build/homepage.ts";
 import { getThemeBootstrapScript } from "./src/lib/theme.ts";
 
 export default defineConfig({
+  build: { rolldownOptions: { input: ["index.html", "animations/index.html"] } },
   plugins: [
     react(),
     {
@@ -28,7 +29,8 @@ export default defineConfig({
       buildStart() {
         this.emitFile({ type: "asset", fileName: "llms.txt", source: projectDirectory() });
       },
-      async transformIndexHtml(html) {
+      async transformIndexHtml(html, context) {
+        if (context.path !== "/index.html") return html;
         const {
           module: { App },
         } = await runnerImport<typeof import("./src/App.tsx")>("/src/App.tsx", {

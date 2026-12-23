@@ -214,6 +214,7 @@ function always(w: World) {
   if (t > 0.34) constellation({ ...w, t: phase(t, 0.34, 1), spot: () => x + 45 });
 }
 export const memories = {
+  daniAndMarti,
   firstRide,
   computer,
   footprints,
@@ -223,3 +224,27 @@ export const memories = {
   arcade,
   always,
 };
+
+function daniAndMarti(w: World) {
+  const { t, left, width, sprite, line, fade } = w;
+  const x = left - 18 + t * (width + 36);
+  const grip = ground(x) - 7 - Math.abs(Math.sin(x * 0.42)) * 2;
+  for (const side of [-1, 1]) {
+    const a = x + side * 6;
+    const bounce = Math.abs(Math.sin(a * 0.42));
+    w.shadow(a, 3);
+    const shoulder = person(w, a, ground(a) - 3 * bounce, side < 0 ? cyan : pink, {
+      kid: true,
+      walk: true,
+      stride: a * 0.68,
+      lean: 1,
+    });
+    if (side > 0) sprite(".oo..o./ooooooo/noooonn/n....nn", a + 1, shoulder - 2);
+    line(a - side + 1, shoulder, x, grip, snow);
+    line(a + side * 2, shoulder, a + side * 5, shoulder - 3 + 3 * Math.cos(a * 0.42), snow);
+  }
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 6 + i / 3) % 1;
+    fade(arc(p), () => sprite(".p.p./ppppp/.ppp./..p..", x - 14 * p, grip - 13 - p * 13));
+  }
+}
