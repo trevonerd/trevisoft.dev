@@ -15,6 +15,8 @@ import "./styles.css";
 import "./gallery.css";
 
 const titles: Record<string, string> = {
+  wildheart: "Wildheart · Tauren Druid",
+  overtime: "Overtime · Soldier: 76 & Moira",
   coaster: "Loop the loop",
   fletcher: "Murder, She Wrote",
   kitt: "KITT · Turbo Boost",

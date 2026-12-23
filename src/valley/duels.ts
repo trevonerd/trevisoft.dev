@@ -136,55 +136,96 @@ const iceAndFire = tableau((w, x, y) => {
   burst(w, x + 33, y - 19, phase(t, 0.74, 0.84), gold, 19);
 });
 
+function health(w: World, x: number, y: number, hp: number) {
+  w.dot(x - 10, y, ink, 21, 4);
+  w.dot(x - 9, y + 1, hp < 0.35 ? red : "#6ced92", 19 * hp, 2);
+}
+
 const wildheart = tableau((w, x) => {
-  const { t, sprite, line, dot, star, fade } = w;
-  const run = ease(t, 0.24, 0.61);
-  const a = x - 43 + 74 * run,
-    b = ground(a);
+  const { t, sprite, line, dot, star, fade, disc } = w;
   const green = "#7ff694";
-  const shift = ease(t, 0.19, 0.23) - ease(t, 0.62, 0.66);
-  w.shadow(a, 10);
+  const ally = x + 5,
+    floor = ground(ally);
+  const a = x - 49 + 73 * ease(t, 0.22, 0.39),
+    b = ground(a);
+  const shift = ease(t, 0.14, 0.2) - ease(t, 0.5, 0.56);
+  const heal = [0.63, 0.73, 0.83].reduce((sum, time) => sum + ease(t, time, time + 0.07), 0) / 3;
+  // A wounded ranger gets cover before the druid returns to caster form.
+  sprite(
+    "...gg..../..glgg.../.gggggg../.nwwkw.../.nwwww.../..ggoog../.ggggggg./.nggggn../..nn.nn..",
+    ally,
+    floor - 3 * heal,
+  );
+  for (const d of [-1, 1]) line(ally + d * 2, floor - 3 * heal, ally + d * 2, floor - 1, lilac);
+  dot(ally - 3, floor - 2, ink, 3, 2);
+  dot(ally + 1, floor - 2, ink, 3, 2);
+  health(w, ally, floor - 19, 0.16 + heal * 0.84);
+  w.shadow(a, 11);
   fade(1 - shift, () => {
     sprite(
-      "w...........w/ww...n.....ww/.wwnnnnnnnww./..nnnonnnnn../.nnnwnnnwnnn./..nnnoooonn../...nnooonn.../..ggooooogg../.gggggoggggg./gglgggoggllgg/..ggnnnnngg../..gnnnoonng../..ggggogggg../.ggglgogglgg./.nnnn...nnnn.",
+      "........kkk......../......kkkkkkk....../.w...kkkookkkk...w./.sw.kkkokkkkkk.wss./.sswkkkkoookkkwss../.dbskkkkkkkkkksbd../bbdbbkkwnnnwkkbbdbb/bbcdbkknnnnnkkbdcbb/.bdobkknooonkkbodb./..bbdkkkokokkkkdbb../.bdddbkkkokkkbdddb./.bdbbdooodooodbbdb./.kbbkdddbcbdddkbbk./.kkkdbbbdodbbbdkkk./..kkdbdddbdddbdkk../....ddbdbobdbdd..../....bdbddoddbdb..../...dbbbddoddbbbd.../...oooooooboooooo.../...sss.......sss...",
       a,
       b,
     );
-    line(a + 8, b - 1, a + 10, b - 22, gold);
-    w.disc(a + 10, b - 22, 3, green);
-    star(a + 10, b - 22, snow, 1);
+    const staff = a + 15;
+    for (let i = 0; i < 3; i++) line(a + 7, b - 11 + i, staff - 2, b - 14 + i, "#7156ae");
+    dot(staff - 3, b - 14, gold, 3, 3);
+    line(staff - 3, b - 1, staff, b - 26, gold);
+    sprite(
+      "b...........b/bb....p....bb/dbbobpppbobbd/.dbbbopobbbd./..dbbbobbbbd../...dbbobbd.../.....ooo.....",
+      staff,
+      b - 21,
+    );
+    star(staff, b - 26, "#b783ff", 2);
+    if (t > 0.56 && t < 0.68) {
+      const p = phase(t, 0.56, 0.68);
+      star(staff + (ally - staff) * p, b - 26 + (floor - b + 19) * p - 16 * arc(p), green, 3);
+    }
   });
   fade(shift, () => {
     for (const d of [-1, 1])
       for (const side of [-1, 1]) {
-        const foot = a + d * 6 + side * 3 * Math.sin(a * 0.43);
-        line(a + d * 6, b - 7, foot, b - 1, "#a76a45");
+        const foot = a + d * 8 + side * 4 * Math.sin(a * 0.43);
+        for (let j = -1; j <= 1; j++) line(a + d * 8 + j, b - 8, foot + j, b - 1, "#735170");
         dot(foot - 1, b - 2, gold, 3, 2);
       }
     sprite(
-      "...nnn......n..n../..nnnnnnnnnnnnnnn./.nnnnoonnnnnnnnknn/nnnnoogoonnnnnnnooo/nnnnnoonnnnnnnnoook/nnnnnnnnnnnnnnnnn./.nnnnnnnnnnnnnn...",
+      ".....bbbbbb.....k...k../...bbdddddbbb..kkkkkk../..bdddddbbbddkkkoookkk./.bdddddbccbddkkkowokkk./bdddddbboobbddkkkknnnnn/kddddddbbbbdddkkknnnooo/kddddddddddddddkkknnnkk/.kkkkkkkkkkkkkkkkkkk.../..kkkkkk....kkkkkk.....",
       a,
-      b - 4,
+      b - 5,
     );
+    for (let i = 0; i < 2; i++) {
+      const p = phase(t, 0.26 + 0.06 * i, 0.4 + 0.06 * i);
+      if (p > 0 && p < 1) {
+        const tip = x + 91 - 56 * p;
+        line(tip, b - 10, tip + 10, b - 10, red);
+        sprite("..w/.ww/www/.ww/..w", tip, b - 7);
+      }
+      burst(w, x + 35, b - 10, phase(t, 0.4 + 0.06 * i, 0.46 + 0.06 * i), gold, 12);
+    }
   });
-  for (const start of [0.16, 0.58]) burst(w, a, b - 10, phase(t, start, start + 0.15), green, 25);
-  for (let i = 0; i < 22; i++) {
-    const p = ease(t, 0.66 + i * 0.009, 0.75 + i * 0.009);
-    const px = a + 10 + (i % 2 ? 1 : -1) * i * 3,
-      py = ground(px);
-    if (p === 0) continue;
-    const top = py - p * (6 + 4 * Math.sin(i));
-    line(px, py, px, top, green);
-    dot(px - 2, py - 3, green, 3);
-    w.disc(px, top, 2, i % 3 ? gold : cyan);
-    dot(px, top, snow);
-    if (p < 1) star(px, top - 5, green, 1);
+  for (const start of [0.12, 0.48]) burst(w, a, b - 10, phase(t, start, start + 0.13), green, 25);
+  const bloom = ease(t, 0.64, 0.7);
+  if (!bloom) return;
+  for (let i = 0; i < 80; i++) {
+    const angle = (i * Math.PI) / 40;
+    const px = ally + 25 * bloom * Math.cos(angle),
+      py = floor + 5 * bloom * Math.sin(angle);
+    dot(px, py, green, 2);
+    if (i % 8 === 0) star(px, py - 2, gold, 1);
   }
+  const flower = ally - 9;
+  line(flower, floor, flower, floor - 10 * bloom, green);
+  for (let i = 0; i < 6; i++)
+    disc(flower + 3 * Math.sin(i), floor - 10 * bloom + 3 * Math.cos(i), 2, "#f99fee");
+  disc(flower, floor - 10 * bloom, 2, gold);
+  const pulse = ((t - 0.64) * 10) % 1;
+  fade(arc(pulse), () => sprite(".gg./gggg/.gg.", ally + 6, floor - 6 - 10 * pulse));
 });
 
-const overtime = tableau((w, x, y) => {
+const overtime = tableau((w, x) => {
   const { t, dot, line, sprite, disc } = w;
-  const push = ease(t, 0.03, 0.29) * 30 + ease(t, 0.64, 0.93) * 65;
+  const push = ease(t, 0.03, 0.29) * 30 + ease(t, 0.76, 0.95) * 65;
   const cart = x - 46 + push,
     base = ground(cart) - 4 + Math.sin(47 * t);
   for (const d of [-1, 1]) dot(cart + d * 7 - 3, base - 1, cyan, 6, 2);
@@ -193,53 +234,81 @@ const overtime = tableau((w, x, y) => {
     cart,
     base,
   );
-  const soldier = cart + 18,
-    medic = cart - 17;
-  const heal = ease(t, 0.41, 0.64);
+  const soldier = cart + 20,
+    medic = cart - 21;
+  const heal = ease(t, 0.44, 0.69);
   const hp = 1 - 0.88 * ease(t, 0.23, 0.36) + 0.88 * heal;
-  const floor = ground(soldier);
-  const h = floor + 4 * (1 - hp);
-  const purple = "#c287ff";
-  for (const d of [-1, 1]) {
+  const floor = ground(soldier),
+    h = floor + 3 * (1 - hp),
+    m = ground(medic);
+  for (const d of [-1, 1])
     for (const a of [medic, soldier]) {
-      const foot = a + d * (2 + Math.sin(push * 0.57) * 2);
-      line(a, ground(a) - 6, foot, ground(a) - 1, lilac);
-      dot(foot - 1, ground(a) - 1, snow, 3);
+      const step = t > 0.29 && t < 0.76 ? 0 : Math.sin(push * 0.57);
+      const foot = a + d * (3 + step * 2);
+      for (let j = -1; j <= 1; j++)
+        line(a + d + j, ground(a) - 9, foot + j, ground(a) - 1, j < 0 ? lilac : ink);
+      dot(foot - 1, ground(a) - 2, ink, 4, 2);
     }
-  }
   sprite(
-    "..ggggg../.ggggggg./.gkcccck./.ggkkkkg./..gwwwg../.ggoooggg/ggggggggg/.gggoggg./.gggoggg./..kkkkk..",
+    "..w.ww.ww../..wwwwwwww./.sswwwwwww./..ddkrrrrrr/..tbkoooooo/..ttkssskk./...tkksskk./.ssttkkkk../.twttwktwt./ttwrttwtttr/ttrrwttwtrr/.tkkswttwk./..kkkdbkkk./..rkkkkkr../..kkbbkkk..",
     soldier,
-    h - 5,
+    h - 6,
   );
-  dot(soldier + 3, h - 11, lilac, 10, 3);
-  dot(soldier + 6, h - 11, cyan, 5);
-  const m = ground(medic);
   sprite(
-    "..pppp.../.pppppp../.pwwwwk../..pwww.../..bbbbb../.bbsbsbb./bbbsbsbbb/.bbbsbbb./.bbbsbbb./bbbbbbsbb",
+    ".n.rrr.r..../..rrrnnnn.../...nnnwwww../..kkkwwkw.../...bpwwww.../..pbkkwwk.../.pbkksskkpb./.pbksbbskpb./.dbkkkkkkbd./.dkbbbbbbkd./.kkkdkbdkkk./.kkkdbbdkkk./.kkkbbbbkkk./.kkbbkkbbkk./.kbbkkkkbbk.",
     medic,
-    m - 5,
+    m - 6,
   );
-  disc(medic - 6, m - 11, 2, purple);
-  disc(medic + 6, m - 11, 2, gold);
-  dot(soldier - 9, floor - 22, ink, 19, 4);
-  dot(soldier - 8, floor - 21, hp < 0.35 ? red : "#6ced92", 17 * hp, 2);
+  const violet = "#a25cff";
+  line(medic - 4, m - 14, medic - 9, m - 10, violet);
+  line(medic + 4, m - 14, medic + 9, m - 15, gold);
+  disc(medic - 9, m - 10, 2, violet);
+  disc(medic + 9, m - 15, 2, gold);
+  sprite(
+    "...rrr........./..ssssswwwwww../rrkttttttttttks/..kkkssskksssk./....kk...rr....",
+    soldier + 8,
+    h - 9,
+  );
+  health(w, soldier, floor - 28, hp);
+  const enemy = x + 65,
+    ey = ground(enemy) - 12;
+  if (t < 0.74)
+    sprite(
+      "....rrr..../...nnnnn.../rrrwrrrrrrr/kkkkkkknnnn/...skkks.../..skkkkks../.sk.....ks.",
+      enemy,
+      ey + 7,
+    );
   for (let i = 0; i < 3; i++) {
     const hit = phase(t, 0.15 + i * 0.05, 0.24 + i * 0.05);
-    if (hit > 0 && hit < 1)
-      line(soldier + 60 * (1 - hit), h - 10, soldier + 60 * (1 - hit) + 7, h - 10, red);
+    if (hit > 0 && hit < 1) {
+      const tip = enemy + (soldier - enemy) * hit;
+      line(tip, ey + (h - 12 - ey) * hit, tip + 6, ey + (h - 12 - ey) * hit, red);
+    }
     burst(w, soldier, h - 10, phase(t, 0.24 + i * 0.05, 0.29 + i * 0.05), red, 9);
   }
-  if (heal > 0 && heal < 1) {
-    const a = medic + 6 + heal * 29,
-      b = m - 11 - 17 * arc(heal);
-    disc(a, b, 5, gold);
-    w.star(a, b, snow, 3);
-    sprite("..gg.../..gg.../gggggg./gggggg./..gg.../..gg...", soldier, floor - 25);
-    for (let i = 0; i < 10; i++)
-      dot(soldier + 6 * Math.cos(i * 4), floor - 20 * ((i / 10 + t * 6) % 1), gold, 2, 2);
+  // Moira banks a healing orb off the ground beside Soldier.
+  const orb = phase(t, 0.35, 0.71);
+  if (orb > 0 && orb < 1) {
+    const a = medic + 9 + 49 * orb,
+      b = ground(a) - 5 - 16 * Math.abs(orb * 2 - 1);
+    w.fade(0.24, () => disc(a, b, 8, gold));
+    disc(a, b, 4, gold);
+    w.star(a, b, snow, 2);
+    if (Math.abs(a - soldier) < 22) {
+      line(a, b, soldier, h - 10, gold);
+      sprite("..gg.../..gg.../gggggg./gggggg./..gg.../..gg...", soldier, floor - 30);
+    }
   }
-  if (t > 0.65 && t < 0.81) line(soldier + 14, h - 10, soldier + 52, h - 10, cyan);
-  burst(w, x + 43, y - 20, phase(t, 0.86, 0.98), gold, 29);
+  const rockets = phase(t, 0.59, 0.74);
+  if (rockets > 0 && rockets < 1)
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 7; j++) {
+        const p = Math.max(0, rockets - j * 0.018);
+        const a = soldier + 15 + (enemy - soldier - 15) * p;
+        const b = h - 12 + (ey - h + 12) * p + 4 * Math.sin(16 * p + 2.094 * i);
+        dot(a, b, j === 0 ? snow : j < 3 ? cyan : "#357ffa", 2, j === 0 ? 2 : 1);
+      }
+    }
+  burst(w, enemy, ey, phase(t, 0.74, 0.87), gold, 24);
 });
 export const duels = { wildheart, overtime, streetDuel, iceAndFire };
